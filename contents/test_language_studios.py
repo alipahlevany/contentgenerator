@@ -80,3 +80,23 @@ class LanguageStudioTests(TestCase):
             response=self.client.get('/admin/contents/replycontentexport/'+row['url'])
             self.assertEqual(response.status_code,200)
             self.assertContains(response,f'Reply #{content.pk}')
+
+    def test_destination_today_and_yesterday_are_separate_and_unique(self):
+        from datetime import datetime, time
+        from contents.admin.export_daily import destination_recent_exports
+        one=ExternalClient.objects.create(name='One',code='one')
+        two=ExternalClient.objects.create(name='Two',code='two')
+        en=Content.objects.create(title='English reply',content_type='email_reply',language=self.en)
+        fr=Content.objects.create(title='French reply',content_type='email_reply',language=self.fr)
+        yesterday=timezone.make_aware(datetime.combine(timezone.localdate()-timedelta(days=1),time(12)))
+        ContentExport.objects.create(content=en,client=one,content_hash='v1',status='success',exported_at=timezone.now())
+        ContentExport.objects.create(content=en,client=one,content_hash='v2',status='success',exported_at=timezone.now())
+        ContentExport.objects.create(content=fr,client=one,status='success',exported_at=yesterday)
+        ContentExport.objects.create(content=fr,client=two,status='success',exported_at=timezone.now())
+        data=destination_recent_exports(ContentExport.objects.all())['clients']
+        self.assertEqual(data[str(one.pk)]['today']['count'],1)
+        self.assertEqual(data[str(one.pk)]['today']['languages'][0]['name'],'English')
+        self.assertEqual(data[str(one.pk)]['yesterday']['count'],1)
+        self.assertEqual(data[str(one.pk)]['yesterday']['languages'][0]['name'],'French')
+        self.assertEqual(data[str(two.pk)]['today']['count'],1)
+        self.assertEqual(data[str(two.pk)]['yesterday']['count'],0)

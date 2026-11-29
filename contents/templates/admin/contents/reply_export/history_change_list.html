@@ -105,7 +105,8 @@
       <h4 id="reply-destination-name"></h4>
       <button type="button" class="reply-destination-close" aria-label="Close details">&times;</button>
     </div>
-    <p>Reply totals for this destination</p>
+    <p>Reply exports for this destination · {{ export_timezone }}</p>
+    <div class="destination-days" id="destination-days"></div>
     <div class="reply-destination-card">
       <dl>
         <dt>Exported</dt><dd id="reply-destination-exported">0</dd>
@@ -119,15 +120,42 @@
       </div>
     </div>
   </dialog>
+  {{ reply_destination_recent|json_script:"reply-destination-recent-data" }}
   <script>
     (() => {
       const dialog = document.getElementById("reply-destination-dialog");
       if (!dialog) return;
+      const recent = JSON.parse(document.getElementById('reply-destination-recent-data').textContent);
+      const formatCount = value => new Intl.NumberFormat('en-US').format(value || 0);
+      function renderRecent(clientId) {
+        const container = document.getElementById('destination-days');
+        container.replaceChildren();
+        ['today', 'yesterday'].forEach(key => {
+          const day = recent.clients[clientId]?.[key] || {date:recent[key],count:0,languages:[]};
+          const card = document.createElement('section'); card.className = 'destination-day';
+          const heading = document.createElement('h5'); heading.textContent = key === 'today' ? 'Today' : 'Yesterday';
+          const date = document.createElement('small'); date.textContent = day.date;
+          const total = document.createElement('strong'); total.textContent = formatCount(day.count);
+          const caption = document.createElement('span'); caption.textContent = 'unique replies exported';
+          const languages = document.createElement('ul');
+          day.languages.forEach(language => {
+            const item = document.createElement('li');
+            const name = document.createElement('span'); name.textContent = language.name;
+            const count = document.createElement('b'); count.textContent = formatCount(language.count);
+            item.append(name,count); languages.append(item);
+          });
+          if (!day.languages.length) {
+            const empty = document.createElement('li'); empty.className='destination-day-empty'; empty.textContent='No successful exports'; languages.append(empty);
+          }
+          card.append(heading,date,total,caption,languages); container.append(card);
+        });
+      }
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
       const setText = (id, value) => { document.getElementById(id).textContent = value || "0"; };
       document.querySelectorAll(".reply-details-button").forEach((button) => {
         button.addEventListener("click", () => {
           document.getElementById("reply-destination-name").textContent = button.dataset.clientName;
+          renderRecent(button.dataset.clientId);
           setText("reply-destination-exported", button.dataset.exported);
           setText("reply-destination-failed", button.dataset.failed);
           setText("reply-destination-pending", button.dataset.pending);
@@ -145,7 +173,7 @@
               ],
               { duration: 280, easing: "cubic-bezier(.2,.8,.2,1)" }
             );
-            dialog.querySelectorAll(".reply-destination-dialog-header, .reply-destination-dialog > p, .reply-destination-card dt, .reply-destination-card dd, .reply-destination-actions a").forEach((item, index) => {
+            dialog.querySelectorAll(".reply-destination-dialog-header, .reply-destination-dialog > p, .destination-day, .reply-destination-card dt, .reply-destination-card dd, .reply-destination-actions a").forEach((item, index) => {
               item.animate(
                 [
                   { opacity: 0, transform: "translateY(7px)" },

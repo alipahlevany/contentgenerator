@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.utils.html import format_html
 
 from django.db.models import Count, Q
-from .export_daily import daily_export_context
+from .export_daily import daily_export_context, destination_recent_exports
 
 from contents.models import ContentExport, ReplyContentExport, GreetingContentExport
 
@@ -263,6 +263,7 @@ class ReplyContentExportAdmin(ContentExportAdmin):
         extra_context = {
             **(extra_context or {}),
             **daily,
+            "reply_destination_recent": destination_recent_exports(history),
             "reply_export_totals": rows,
             "exported_replies": exported_replies,
             "failed_replies": failed_replies,
