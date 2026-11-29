@@ -1350,6 +1350,8 @@ class GenerationJobLog(models.Model):
 
 
 class GenerationType(models.Model):
+    language_pool_configured = models.BooleanField(default=False, editable=False)
+
     """
     Defines a configurable AI generation type.
 

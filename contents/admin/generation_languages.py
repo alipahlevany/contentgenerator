@@ -3,6 +3,7 @@ from django.contrib import admin
 from django.db.models import Sum, OuterRef, Subquery
 from contents.models import GenerationLanguage
 from django.utils.html import format_html
+from django.urls import reverse
 from contents.models import GenerationType, ReplyLanguage, GreetingLanguage, StandardLanguage
 
 
@@ -18,7 +19,7 @@ class GenerationLanguageForm(forms.ModelForm):
 class GenerationLanguageAdmin(admin.ModelAdmin):
     form = GenerationLanguageForm
     change_list_template = 'admin/contents/languages/change_list.html'
-    list_display = ('language', 'language_code', 'weight', 'selection_share', 'is_active')
+    list_display = ('language', 'language_code', 'weight', 'selection_share', 'is_active', 'delete_link')
     list_editable = ('weight', 'is_active')
     list_filter = ('is_active',)
     search_fields = ('language__name', 'language__code')
@@ -34,9 +35,6 @@ class GenerationLanguageAdmin(admin.ModelAdmin):
         totals = GenerationLanguage.objects.filter(generation_type_id=OuterRef('generation_type_id'), is_active=True, language__is_active=True).values('generation_type_id').annotate(total=Sum('weight')).values('total')
         return super().get_queryset(request).filter(generation_type__key=self.kind).annotate(active_weight_total=Subquery(totals))
 
-    def has_delete_permission(self, request, obj=None):
-        return False
-
     def get_form(self, request, obj=None, **kwargs):
         base = super().get_form(request, obj, **kwargs)
         kind = self.kind
@@ -49,6 +47,19 @@ class GenerationLanguageAdmin(admin.ModelAdmin):
     def save_model(self, request, obj, form, change):
         obj.generation_type = GenerationType.objects.get(key=self.kind)
         super().save_model(request, obj, form, change)
+        GenerationType.objects.filter(pk=obj.generation_type_id).update(language_pool_configured=True)
+
+    def delete_model(self, request, obj):
+        GenerationType.objects.filter(pk=obj.generation_type_id).update(language_pool_configured=True)
+        super().delete_model(request, obj)
+
+    def delete_queryset(self, request, queryset):
+        GenerationType.objects.filter(key=self.kind).update(language_pool_configured=True)
+        super().delete_queryset(request, queryset)
+
+    @admin.display(description='Actions')
+    def delete_link(self, obj):
+        return format_html('<a href="{}">Delete</a>', reverse(f'admin:contents_{self.model._meta.model_name}_delete', args=[obj.pk]))
 
     @admin.display(description='Code')
     def language_code(self, obj):

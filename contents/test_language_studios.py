@@ -100,3 +100,26 @@ class LanguageStudioTests(TestCase):
         self.assertEqual(data[str(one.pk)]['yesterday']['languages'][0]['name'],'French')
         self.assertEqual(data[str(two.pk)]['today']['count'],1)
         self.assertEqual(data[str(two.pk)]['yesterday']['count'],0)
+
+    def test_add_and_delete_languages_for_all_sections_preserves_content(self):
+        from django.test import override_settings
+        from contents.models import DatasetCategory, GenerationTypeDataset
+        GenerationType.objects.create(key='standard',name='Standard')
+        category=DatasetCategory.objects.create(key='language',name='Language')
+        for kind in GenerationType.objects.all():GenerationTypeDataset.objects.create(generation_type=kind,dataset_category=category)
+        saved=Content.objects.create(title='Saved reply',content_type='email_reply',language=self.en)
+        user=get_user_model().objects.create_superuser(username='owner',password='local-test')
+        self.client.force_login(user)
+        with override_settings(SECURE_SSL_REDIRECT=False):
+            for route,kind in [('replylanguage','email_reply'),('greetinglanguage','greeting'),('standardlanguage','standard')]:
+                response=self.client.post(f'/admin/contents/{route}/add/',{'language':self.en.pk,'weight':5,'is_active':'on','_save':'Save'})
+                self.assertEqual(response.status_code,302)
+                row=GenerationLanguage.objects.get(generation_type__key=kind)
+                response=self.client.post(f'/admin/contents/{route}/{row.pk}/delete/',{'post':'yes'})
+                self.assertEqual(response.status_code,302)
+                self.assertFalse(GenerationLanguage.objects.filter(generation_type__key=kind).exists())
+                job=GenerationJob.objects.create(generation_type=kind)
+                with self.assertRaises(JobPoolError):get_job_generation_pool_v2(job)
+        saved.refresh_from_db()
+        self.assertEqual(saved.language_id,self.en.pk)
+        self.assertTrue(Language.objects.filter(pk=self.en.pk).exists())

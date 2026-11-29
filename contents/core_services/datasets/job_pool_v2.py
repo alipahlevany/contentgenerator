@@ -77,7 +77,7 @@ def _load_dataset_items(job, config, is_required, generation_type=None):
         # Explicit job selections and use_all_* still take precedence.
         if not items and config.relation_name == "languages" and generation_type:
             preferences = generation_type.generationlanguage_set.all()
-            if preferences.exists():
+            if generation_type.language_pool_configured or preferences.exists():
                 items = _active_items(config.model.objects.filter(
                     pk__in=preferences.filter(is_active=True).values('language_id')))
                 if not items:
@@ -157,7 +157,7 @@ def get_job_generation_pool_v2(job):
 
         if key == "language":
             preferences = {p.language_id: p for p in generation_type.generationlanguage_set.all()}
-            if preferences:
+            if generation_type.language_pool_configured or preferences:
                 items = [item for item in items if item.pk in preferences and preferences[item.pk].is_active]
                 for item in items:
                     item.weight = preferences[item.pk].weight
