@@ -59,7 +59,12 @@ class GenerationLanguageAdmin(admin.ModelAdmin):
 
     @admin.display(description='Actions')
     def delete_link(self, obj):
-        return format_html('<a href="{}">Delete</a>', reverse(f'admin:contents_{self.model._meta.model_name}_delete', args=[obj.pk]))
+        return format_html(
+            '<a class="studio-trash" href="{}" title="Delete {}" aria-label="Delete {}">'
+            '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">'
+            '<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 10v7M14 10v7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>',
+            reverse(f'admin:contents_{self.model._meta.model_name}_delete', args=[obj.pk]), obj.language.name, obj.language.name,
+        )
 
     @admin.display(description='Code')
     def language_code(self, obj):

@@ -1,0 +1,33 @@
+/* Shared finish for operational lists and forms; colors follow the active theme. */
+#container #content { --studio-edge:var(--hairline-color,#d9e2eb); --studio-fill:var(--body-bg,#fff); }
+#container #content h1 { letter-spacing:-.8px; font-weight:650; line-height:1.25; }
+#container #content .object-tools { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px; }
+#container #content .object-tools li { float:none; padding:0; height:auto; }
+#container #content .object-tools a { display:inline-flex; align-items:center; gap:8px; padding:11px 17px; border-radius:9px; font-size:12px; font-weight:600; text-transform:none; letter-spacing:0; box-shadow:0 4px 12px #00000008; transition:transform .18s,box-shadow .18s; }
+#container #content .object-tools a:hover { transform:translateY(-2px); box-shadow:0 7px 18px #00000012; }
+#container #content #changelist { border-radius:16px; }
+#container #content #changelist #toolbar { border:1px solid var(--studio-edge); border-radius:12px; padding:16px; margin-bottom:14px; background:var(--studio-fill); }
+#container #content #changelist #toolbar form { display:flex; align-items:center; flex-wrap:wrap; gap:9px; }
+#container #content #changelist .results { border:1px solid var(--studio-edge); border-radius:13px; overflow:auto; }
+#container #content #result_list { width:100%; border-collapse:separate; border-spacing:0; }
+#container #content #result_list thead th { background:var(--darkened-bg); border-bottom:1px solid var(--studio-edge); font-size:10px; text-transform:uppercase; letter-spacing:.75px; }
+#container #content #result_list tbody :is(td,th) { padding:15px 14px; vertical-align:middle; border-bottom:1px solid var(--studio-edge); line-height:1.5; }
+#container #content #result_list tbody tr { transition:background-color .18s; }
+#container #content #result_list tbody tr:hover { background:var(--selected-row); }
+#container #content #result_list tbody tr:last-child :is(td,th) { border-bottom:0; }
+#container #content #result_list :is(input[type=number],input[type=text]) { border-radius:7px; padding:8px 10px; min-height:34px; box-sizing:border-box; }
+#container #content #changelist-filter { border:1px solid var(--studio-edge); border-radius:13px; overflow:hidden; }
+#container #content #changelist-filter h2 { font-size:10px; letter-spacing:1.2px; text-transform:uppercase; padding:16px; }
+#container #content #changelist-filter h3 { font-size:12px; font-weight:600; }
+#container #content #changelist-filter li a { padding:8px 12px; border-radius:7px; transition:background-color .18s; }
+#container #content #changelist-filter li.selected a { font-weight:650; }
+#container #content .module.aligned { border:1px solid var(--studio-edge); border-radius:14px; overflow:hidden; margin-bottom:20px; background:var(--studio-fill); }
+#container #content .module.aligned h2 { padding:15px 20px; font-size:12px; letter-spacing:.2px; }
+#container #content .module.aligned .form-row { padding:17px 20px; }
+#container #content .module.aligned input:not([type=checkbox]):not([type=radio]),#container #content .module.aligned textarea,#container #content .module.aligned select { border-radius:8px; }
+#container #content :is(a,button,input,select,textarea):focus-visible { outline:2px solid var(--link-fg); outline-offset:3px; }
+#container #content .studio-trash { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border:1px solid var(--studio-edge); border-radius:9px; color:var(--body-quiet-color); transition:color .18s,background .18s,transform .18s; }
+#container #content .studio-trash:hover { color:var(--control-danger,#a93543); background:var(--control-danger-bg,#fff3f4); transform:translateY(-2px); }
+#container #content .studio-trash svg { display:block; }
+@media(max-width:767px) { #container #content #result_list tbody :is(td,th) { padding:12px 10px; } #container #content .module.aligned .form-row { padding:14px; } #container #content h1 { font-size:24px; } }
+@media(prefers-reduced-motion:reduce) { #container #content :is(.object-tools a,.studio-trash,#result_list tbody tr,#changelist-filter li a) { transition:none; transform:none!important; } }
