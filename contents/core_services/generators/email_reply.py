@@ -47,7 +47,11 @@ class EmailReplyGenerator(BaseGenerator):
         **kwargs,
     ):
         return {
-            "language": random_module.choice(languages),
+            "language": (
+                random_module.choices(languages, weights=[item.generation_weight for item in languages], k=1)[0]
+                if languages and hasattr(languages[0], "generation_weight")
+                else random_module.choice(languages)
+            ),
             "topic": None,
             "audience": None,
             "goal": None,

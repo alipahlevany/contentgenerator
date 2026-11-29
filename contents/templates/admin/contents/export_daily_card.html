@@ -1,0 +1,7 @@
+<section class="export-studio" aria-labelledby="daily-export-title">
+  <div class="studio-heading"><div><span class="studio-eyebrow">DAILY EXPORT REPORT</span><h2 id="daily-export-title">What was exported?</h2><p>Successful exports · {{ export_timezone }}</p></div>
+  <form method="get"><label for="report-day">Export date</label><input id="report-day" name="report_day" type="date" value="{{ export_day }}" required><button type="submit" class="button">Show report</button></form></div>
+  <div class="studio-metrics"><article><span>Unique items exported</span><strong>{{ daily_export_total }}</strong></article><article><span>Languages</span><strong>{{ daily_export_languages }}</strong></article><article><span>Destinations</span><strong>{{ daily_export_destinations }}</strong></article></div>
+  <div class="studio-table"><table><thead><tr><th>Language</th><th>Destination</th><th>Unique items</th><th>References</th></tr></thead><tbody>{% for row in daily_export_rows %}<tr><td><strong>{{ row.language }}</strong> <small>{{ row.content__language__code }}</small></td><td>{{ row.destination }}</td><td>{{ row.count }}</td><td><a href="{{ row.url }}">View exported items →</a></td></tr>{% empty %}<tr><td colspan="4" class="studio-empty">0 exports · No successful exports recorded for this date.</td></tr>{% endfor %}</tbody></table></div>
+  <p class="studio-note">Each item counts once in the total, even when exported to multiple destinations. Destination rows show their own unique items.</p>
+</section>

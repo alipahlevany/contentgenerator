@@ -50,6 +50,8 @@
 {% endblock %}
 {% block content_title %}
   {{ block.super }}
+  {% include "admin/contents/export_daily_card.html" %}
+  <details class="studio-history"><summary>All-time export summary</summary>
   <section class="reply-history-summary" aria-label="Reply export summary">
     <div class="reply-history-heading">
       <h2>Reply export summary</h2>
@@ -97,6 +99,7 @@
       </div>
     </div>
   </section>
+  </details>
   <dialog class="reply-destination-dialog" id="reply-destination-dialog" aria-labelledby="reply-destination-name">
     <div class="reply-destination-dialog-header">
       <h4 id="reply-destination-name"></h4>

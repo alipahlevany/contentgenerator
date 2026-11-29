@@ -11,35 +11,6 @@ from contents.models import (
 )
 
 
-class GenerationLanguageFormMixin(forms.Form):
-    generation_type_key = None
-    languages = forms.ModelMultipleChoiceField(
-        label="Languages for this generation",
-        queryset=Language.objects.filter(is_active=True).order_by("name"),
-        required=False,
-        widget=forms.SelectMultiple(attrs={"size": "8", "class": "cg-language-select"}),
-        help_text=(
-            "Used as this generation type's default language pool. "
-            "A job's own language selection takes priority. Leave empty to use all active languages."
-        ),
-    )
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        generation_type = GenerationType.objects.filter(
-            key=self.generation_type_key,
-        ).first()
-        if generation_type:
-            self.fields["languages"].initial = generation_type.languages.filter(
-                is_active=True,
-            ).values_list("pk", flat=True)
-
-    def _save_m2m(self):
-        super()._save_m2m()
-        generation_type = GenerationType.objects.get(key=self.generation_type_key)
-        generation_type.languages.set(self.cleaned_data["languages"])
-
-
 class BaseTimeSettingsForm(forms.ModelForm):
     time_field_name = None
     hour_field_name = None
@@ -97,7 +68,7 @@ class BaseTimeSettingsForm(forms.ModelForm):
         return instance
 
 
-class StandardGenerationSettingsForm(GenerationLanguageFormMixin, BaseTimeSettingsForm):
+class StandardGenerationSettingsForm(BaseTimeSettingsForm):
     generation_type_key = "standard"
     daily_generation_time = forms.TimeField(
         label="Daily generation time",
@@ -133,7 +104,7 @@ class StandardGenerationSettingsForm(GenerationLanguageFormMixin, BaseTimeSettin
         self._set_initial_time()
 
 
-class ReplyGenerationSettingsForm(GenerationLanguageFormMixin, BaseTimeSettingsForm):
+class ReplyGenerationSettingsForm(BaseTimeSettingsForm):
     generation_type_key = "email_reply"
     daily_reply_generation_time = forms.TimeField(
         label="Daily reply generation time",
@@ -166,7 +137,7 @@ class ReplyGenerationSettingsForm(GenerationLanguageFormMixin, BaseTimeSettingsF
         self._set_initial_time()
 
 
-class GreetingGenerationSettingsForm(GenerationLanguageFormMixin, BaseTimeSettingsForm):
+class GreetingGenerationSettingsForm(BaseTimeSettingsForm):
     generation_type_key = "greeting"
     daily_greeting_generation_time = forms.TimeField(
         label="Daily greeting generation time",

@@ -1,0 +1,10 @@
+{% extends 'admin/change_list.html' %}
+{% block content %}
+<section class="export-studio language-studio">
+  <span class="studio-eyebrow">LANGUAGE STUDIO</span>
+  <h2>{{ language_studio_title }}</h2>
+  <p>Choose the languages for this generator. Adjust weights to control how often each language is selected.</p>
+  <div class="studio-note">Higher weight means a higher chance. Shares are targets over many generations, not a fixed daily quota. Save changes below.</div>
+</section>
+{{ block.super }}
+{% endblock %}

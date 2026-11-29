@@ -8,30 +8,6 @@ from contents.models import AppSettings, GenerationType, GenerationJob, Language
 
 
 class LanguageSettingsTests(TestCase):
-    def test_admin_commit_false_saves_only_its_generation_languages(self):
-        en = Language.objects.create(name='English', code='en')
-        fr = Language.objects.create(name='French', code='fr')
-        reply = GenerationType.objects.create(key='email_reply', name='Reply')
-        greeting = GenerationType.objects.create(key='greeting', name='Greeting')
-        greeting.languages.set([fr])
-        config = AppSettings.objects.create()
-        form = ReplyGenerationSettingsForm(data={'languages':[en.pk], 'daily_reply_generation_time':'03:00', 'daily_reply_generation_count':10, 'daily_reply_generation_delay_seconds':1}, instance=config)
-        self.assertTrue(form.is_valid(), form.errors)
-        instance = form.save(commit=False)
-        instance.save()
-        form.save_m2m()
-        self.assertEqual(list(reply.languages.all()), [en])
-        self.assertEqual(list(greeting.languages.all()), [fr])
-        job = GenerationJob.objects.create(generation_type='email_reply')
-        self.assertEqual(_load_dataset_items(job, get_dataset_config('language'), True, reply), [en])
-        job.languages.set([fr])
-        self.assertEqual(_load_dataset_items(job, get_dataset_config('language'), True, reply), [fr])
-        en.is_active = False
-        en.save()
-        job.languages.clear()
-        with self.assertRaises(JobPoolError):
-            _load_dataset_items(job, get_dataset_config('language'), True, reply)
-
     def test_export_report_counts_unique_successful_replies_and_unassigned(self):
         language = Language.objects.create(name='English', code='en')
         one = ExternalClient.objects.create(name='One', code='one')

@@ -1631,3 +1631,44 @@ class MelalTemplateDelivery(models.Model):
     next_attempt_at = models.DateTimeField(default=timezone.now)
     remote_id = models.PositiveBigIntegerField(null=True, blank=True)
     last_error = models.CharField(max_length=200, blank=True)
+
+
+class GenerationLanguage(models.Model):
+    generation_type = models.ForeignKey(GenerationType, on_delete=models.CASCADE)
+    language = models.ForeignKey(Language, on_delete=models.CASCADE)
+    weight = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1)])
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["generation_type", "language"], name="unique_generation_language")]
+
+    def __str__(self):
+        return str(self.language)
+
+
+class ReplyLanguage(GenerationLanguage):
+    class Meta:
+        proxy = True
+        verbose_name = "Reply language"
+        verbose_name_plural = "Reply Languages"
+
+
+class GreetingLanguage(GenerationLanguage):
+    class Meta:
+        proxy = True
+        verbose_name = "Greeting language"
+        verbose_name_plural = "Greeting Languages"
+
+
+class StandardLanguage(GenerationLanguage):
+    class Meta:
+        proxy = True
+        verbose_name = "Standard language"
+        verbose_name_plural = "Standard Languages"
+
+
+class GreetingContentExport(ContentExport):
+    class Meta:
+        proxy = True
+        verbose_name = "Greeting export"
+        verbose_name_plural = "Greeting export history"

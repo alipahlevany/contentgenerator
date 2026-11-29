@@ -2,8 +2,9 @@ from django.contrib import admin
 from django.utils.html import format_html
 
 from django.db.models import Count, Q
+from .export_daily import daily_export_context
 
-from contents.models import ContentExport, ReplyContentExport
+from contents.models import ContentExport, ReplyContentExport, GreetingContentExport
 
 
 @admin.register(ContentExport)
@@ -219,11 +220,11 @@ class ReplyContentExportAdmin(ContentExportAdmin):
         "status_badge",
         "created_at",
     )
-    list_filter = ("client", "status", "exported_at", "created_at")
+    list_filter = ("client", "status", "exported_at", "created_at", "content__language")
     search_fields = ContentExportAdmin.search_fields
 
     class Media:
-        css = {"all": ("admin/reply_export.css",)}
+        css = {"all": ("admin/reply_export.css", "admin/language_export_studio.css")}
 
     def get_queryset(self, request):
         return (
@@ -245,6 +246,7 @@ class ReplyContentExportAdmin(ContentExportAdmin):
         )
 
     def changelist_view(self, request, extra_context=None):
+        daily = daily_export_context(request, self.get_queryset(request))
         # These totals are based on the full reply export history, independent
         # of pagination. Distinct reply IDs avoid counting a re-exported
         # changed version as another reply.
@@ -260,9 +262,26 @@ class ReplyContentExportAdmin(ContentExportAdmin):
         pending_replies = history.filter(status="pending").values("content_id").distinct().count()
         extra_context = {
             **(extra_context or {}),
+            **daily,
             "reply_export_totals": rows,
             "exported_replies": exported_replies,
             "failed_replies": failed_replies,
             "pending_replies": pending_replies,
         }
         return super().changelist_view(request, extra_context=extra_context)
+
+
+@admin.register(GreetingContentExport)
+class GreetingContentExportAdmin(ContentExportAdmin):
+    change_list_template = "admin/contents/greeting_export/change_list.html"
+    list_filter = ("client", "status", "exported_at", "content__language")
+
+    class Media:
+        css = {"all": ("admin/language_export_studio.css",)}
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(content__content_type="greeting").select_related("content__language")
+
+    def changelist_view(self, request, extra_context=None):
+        daily = daily_export_context(request, self.get_queryset(request))
+        return super().changelist_view(request, extra_context={**(extra_context or {}), **daily})

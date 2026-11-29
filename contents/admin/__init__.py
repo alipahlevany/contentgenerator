@@ -80,3 +80,5 @@ admin.site.register(GenerationJobLog, GenerationJobLogAdmin)
 
 
 admin.site.index = custom_admin_index
+
+from . import generation_languages  # noqa: F401

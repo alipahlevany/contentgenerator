@@ -69,6 +69,13 @@ class BaseSectionSettingsAdmin(admin.ModelAdmin):
             )
         }
 
+    @admin.display(description="Languages")
+    def language_settings(self, obj):
+        kind = {"reply":"reply", "greeting":"greeting", "standard":"standard"}.get(self.theme_key)
+        if not kind:
+            return "—"
+        return format_html('<a class="button" href="{}">Manage {} languages →</a>', reverse(f"admin:contents_{kind}language_changelist"), kind.title())
+
     def get_queryset(self, request):
         return (
             super()
@@ -245,6 +252,7 @@ class StandardGenerationSettingsAdmin(
     )
 
     readonly_fields = (
+        "language_settings",
         "last_daily_generation_date",
     )
 
@@ -257,7 +265,7 @@ class StandardGenerationSettingsAdmin(
                         "min_words",
                         "max_words",
                     ),
-                    "languages",
+                    "language_settings",
                     "default_generation_job",
                 ),
             },
@@ -299,6 +307,7 @@ class ReplyGenerationSettingsAdmin(
     )
 
     readonly_fields = (
+        "language_settings",
         "last_daily_reply_generation_date",
     )
 
@@ -307,7 +316,7 @@ class ReplyGenerationSettingsAdmin(
             "✉️ Automatic Daily Email Replies",
             {
                 "fields": (
-                    "languages",
+                    "language_settings",
                     "auto_daily_reply_generation_enabled",
                     "daily_reply_generation_count",
                     "daily_reply_generation_time",
@@ -341,6 +350,7 @@ class GreetingGenerationSettingsAdmin(
     )
 
     readonly_fields = (
+        "language_settings",
         "last_daily_greeting_generation_date",
     )
 
@@ -349,7 +359,7 @@ class GreetingGenerationSettingsAdmin(
             "👋 Automatic Daily Greetings",
             {
                 "fields": (
-                    "languages",
+                    "language_settings",
                     "auto_daily_greeting_generation_enabled",
                     "daily_greeting_generation_count",
                     "daily_greeting_generation_time",
@@ -429,6 +439,7 @@ class WarmupTemplateGenerationSettingsAdmin(BaseSectionSettingsAdmin):
     )
 
     readonly_fields = (
+        "language_settings",
         "last_daily_warmup_template_date",
         "last_warmup_template_error_at",
         "last_warmup_template_error",

@@ -1,0 +1,22 @@
+.export-studio { margin:8px 0 26px; padding:24px; border:1px solid var(--hairline-color,#dbe4ee); border-radius:18px; background:var(--body-bg,#fff); color:var(--body-fg,#25364a); box-shadow:0 10px 32px #00000005; animation:studio-reveal .4s ease both; }
+.studio-eyebrow { font-size:10px; letter-spacing:1.8px; color:var(--link-fg); font-weight:700; }
+.export-studio h2 { margin:8px 0; padding:0; background:none; color:inherit; font-size:24px; letter-spacing:-.6px; }
+.export-studio p { color:var(--body-quiet-color); margin:8px 0; }
+.studio-heading { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:18px; }
+.studio-heading form { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+.studio-heading input,.studio-heading button { padding:9px 12px!important; border-radius:8px!important; }
+.studio-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:22px 0; }
+.studio-metrics article { padding:18px; border:1px solid var(--hairline-color); border-radius:12px; background:var(--darkened-bg); transition:transform .2s,box-shadow .2s; }
+.studio-metrics article:hover { transform:translateY(-3px); box-shadow:0 8px 20px #0000000a; }
+.studio-metrics span { display:block; font-size:12px; color:var(--body-quiet-color); }
+.studio-metrics strong { display:block; margin-top:9px; font-size:32px; font-variant-numeric:tabular-nums; color:var(--link-fg); }
+.studio-table { overflow:auto; border:1px solid var(--hairline-color); border-radius:10px; }
+.studio-table table { width:100%; }
+.studio-table th,.studio-table td { padding:13px 16px!important; }
+.studio-table small { color:var(--body-quiet-color); margin-left:6px; }
+.studio-note { font-size:12px!important; line-height:1.7; margin-top:14px!important; }
+.studio-empty { padding:25px!important; text-align:center; }
+.language-share { display:inline-block; padding:5px 10px; border-radius:20px; background:var(--darkened-bg); font-variant-numeric:tabular-nums; }
+@keyframes studio-reveal { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+@media(max-width:650px) { .export-studio { padding:16px; } .studio-metrics { gap:7px; } .studio-metrics article { padding:12px; } .studio-metrics strong { font-size:25px; } .studio-heading form { width:100%; } }
+@media(prefers-reduced-motion:reduce) { .export-studio { animation:none; } .studio-metrics article { transition:none; transform:none!important; } }

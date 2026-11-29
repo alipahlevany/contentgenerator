@@ -13,10 +13,12 @@ _GROUPS = (
         "models": {
             "Greeting": "Greetings",
             "GreetingGenerationSettings": "Greeting settings",
+            "GreetingLanguage": "Greeting Languages",
+            "GreetingContentExport": "Greeting export history",
         },
         "job_type": "greeting",
         "job_label": "Greeting generation jobs",
-        "export_type": "greeting",
+
     },
     {
         "key": "replies",
@@ -24,6 +26,7 @@ _GROUPS = (
         "models": {
             "EmailReply": "Generated replies",
             "ReplyGenerationSettings": "Reply settings",
+            "ReplyLanguage": "Reply Languages",
             "ReplyContentExport": "Reply export history",
         },
         "job_type": "email_reply",
@@ -35,6 +38,7 @@ _GROUPS = (
         "models": {
             "Content": "Standard content",
             "StandardGenerationSettings": "Standard settings",
+            "StandardLanguage": "Standard Languages",
         },
         "job_type": "standard",
         "job_label": "Standard generation jobs",

@@ -76,11 +76,18 @@ def _load_dataset_items(job, config, is_required, generation_type=None):
         # Each generation type can have its own default language pool.
         # Explicit job selections and use_all_* still take precedence.
         if not items and config.relation_name == "languages" and generation_type:
-            configured = generation_type.languages.all()
-            if configured.exists():
-                items = _active_items(configured)
+            preferences = generation_type.generationlanguage_set.all()
+            if preferences.exists():
+                items = _active_items(config.model.objects.filter(
+                    pk__in=preferences.filter(is_active=True).values('language_id')))
                 if not items:
                     raise JobPoolError("This generation type has no active configured languages.")
+            else:
+                configured = generation_type.languages.all()
+                if configured.exists():
+                    items = _active_items(configured)
+                    if not items:
+                        raise JobPoolError("This generation type has no active configured languages.")
 
         if not items and is_required:
             items = _all_active_items(config)
@@ -147,6 +154,16 @@ def get_job_generation_pool_v2(job):
             is_required=relation.is_required,
             generation_type=generation_type,
         )
+
+        if key == "language":
+            preferences = {p.language_id: p for p in generation_type.generationlanguage_set.all()}
+            if preferences:
+                items = [item for item in items if item.pk in preferences and preferences[item.pk].is_active]
+                for item in items:
+                    item.weight = preferences[item.pk].weight
+                    item.generation_weight = item.weight
+                if not items and relation.is_required:
+                    raise JobPoolError("No enabled languages for this generation type and job selection.")
 
         result[key] = {
             "model": config.model,
