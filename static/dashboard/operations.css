@@ -1913,3 +1913,28 @@ kbd { font:inherit; font-size:10px; border:1px solid var(--border); border-radiu
   .studio-launcher a,.studio-launcher a > svg,.studio-launcher a > span:last-child,.app-main .button,.app-main .icon-button,.command-trigger,.nav-link,.nav-link svg,#command-results a { transition:none!important; transform:none!important; }
   .live-run progress::-webkit-progress-value,.live-run progress::-moz-progress-bar { transition:none; }
 }
+
+.reply-language-panel { margin-bottom:22px; }
+.reply-language-summary { display:flex; align-items:baseline; gap:10px; padding:18px 24px 12px; }
+.reply-language-summary strong { font-size:28px; font-weight:650; font-variant-numeric:tabular-nums; }
+.reply-language-summary span { color:var(--muted); font-size:11px; }
+.reply-language-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:9px; padding:0 24px 22px; }
+.reply-language-row { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px 14px; border:1px solid var(--border); border-radius:8px; background:var(--surface-soft); }
+.reply-language-row > span { display:grid; gap:3px; min-width:0; }
+.reply-language-row strong { font-size:12px; font-weight:600; }
+.reply-language-row small { color:var(--muted); font-size:10px; }
+.reply-language-row b { font-size:18px; font-variant-numeric:tabular-nums; }
+.reply-language-list .empty-state { grid-column:1/-1; }
+@media(max-width:660px) { .reply-language-summary { padding:17px 20px 11px; } .reply-language-list { padding:0 20px 18px; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); } }
+
+/* Reply reporting uses the existing palette in both themes. */
+.reply-language-panel { overflow:hidden; }
+.reply-language-summary { padding:22px 24px; background:linear-gradient(110deg,var(--surface),var(--accent-soft, var(--surface))); border-block:1px solid var(--border); }
+.reply-language-summary strong { font-size:38px; letter-spacing:-1.4px; }
+.reply-language-list { padding-top:18px; }
+.reply-language-row { position:relative; background:var(--surface); transition:transform .22s ease,box-shadow .22s ease; animation:reply-reveal .4s ease both; }
+.reply-language-row:hover { transform:translateY(-3px); box-shadow:0 8px 22px #0000000d; }
+.reply-language-row::after { content:""; position:absolute; bottom:0; left:0; height:3px; width:var(--share,0%); background:var(--accent); border-radius:3px; }
+.reply-language-row b { color:var(--accent); }
+@keyframes reply-reveal { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+@media(prefers-reduced-motion:reduce) { .reply-language-row { animation:none; transition:none; } .reply-language-row:hover { transform:none; } }

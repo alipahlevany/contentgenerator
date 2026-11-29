@@ -153,6 +153,16 @@
     $('daily-token-table').innerHTML = `<table><caption>Recorded tokens · input includes cached tokens · — means no recorded requests</caption><thead><tr><th rowspan="2" scope="col">Date</th><th colspan="3" scope="colgroup">Greetings</th><th colspan="3" scope="colgroup">Standard content</th></tr><tr><th scope="col">Input</th><th scope="col">Output</th><th scope="col">Total</th><th scope="col">Input</th><th scope="col">Output</th><th scope="col">Total</th></tr></thead><tbody>${labels.map((day,index)=>`<tr><th scope="row">${escape(day)}</th>${kinds.map(kind=>['input','output','tokens'].map(field=>`<td>${cell(streams[kind][index],field)}</td>`).join('')).join('')}</tr>`).join('')}</tbody></table>`;
   }
 
+  function renderReplyExports() {
+    const rows = metrics.reply_exports_by_language || [];
+    const total = metrics.reply_exports_total || 0;
+    text('reply-export-total', number(total));
+    text('reply-export-period', `${metrics.period_days} days`);
+    $('reply-export-languages').innerHTML = rows.length ? rows.map((row,index) =>
+      `<div class="reply-language-row" role="listitem" style="--share:${ratio(row.count,total)}%;animation-delay:${Math.min(index,10)*35}ms"><span><strong>${escape(row.language)}</strong><small>${escape(row.code || '')}</small></span><b>${number(row.count)}</b></div>`
+    ).join('') : '<div class="empty-state">No successful reply exports in this period.</div>';
+  }
+
   function renderSample() {
     const samples = metrics.greeting_samples;
     if(!samples.length) {
@@ -218,7 +228,7 @@
     $('alerts').innerHTML = alerts.length ? alerts.join('') : `<div class="alerts-clear">${icon('check')}<span>No failed jobs or deliveries in this period.</span></div>`;
     text('model-name',m.model_name);
     text('updated-time',`Snapshot ${date(m.updated_at,{hour:'2-digit',minute:'2-digit',hour12:false})} ${m.reporting_timezone} · Refreshes every minute`);
-    renderChart(); renderDailyTokens(); renderSample();
+    renderChart(); renderDailyTokens(); renderReplyExports(); renderSample();
   }
 
   async function refresh(days = metrics.period_days) {

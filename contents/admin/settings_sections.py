@@ -61,9 +61,11 @@ class BaseSectionSettingsAdmin(admin.ModelAdmin):
     last_run_field = None
 
     class Media:
+        js = ("admin/language_picker.js",)
         css = {
             "all": (
                 "admin/content_generator_admin.css",
+                "admin/language_picker.css",
             )
         }
 
@@ -255,6 +257,7 @@ class StandardGenerationSettingsAdmin(
                         "min_words",
                         "max_words",
                     ),
+                    "languages",
                     "default_generation_job",
                 ),
             },
@@ -304,6 +307,7 @@ class ReplyGenerationSettingsAdmin(
             "✉️ Automatic Daily Email Replies",
             {
                 "fields": (
+                    "languages",
                     "auto_daily_reply_generation_enabled",
                     "daily_reply_generation_count",
                     "daily_reply_generation_time",
@@ -345,6 +349,7 @@ class GreetingGenerationSettingsAdmin(
             "👋 Automatic Daily Greetings",
             {
                 "fields": (
+                    "languages",
                     "auto_daily_greeting_generation_enabled",
                     "daily_greeting_generation_count",
                     "daily_greeting_generation_time",

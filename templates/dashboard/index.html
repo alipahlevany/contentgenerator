@@ -5,7 +5,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark"><title>Overview · Content Studio</title>
   <script src="{% static 'ui/theme.js' %}"></script>
-  <link rel="stylesheet" href="{% static 'dashboard/operations.css' %}?v=20261125-motion">
+  <link rel="stylesheet" href="{% static 'dashboard/operations.css' %}?v=20261129-languages">
   <link rel="stylesheet" href="{% static 'ui/controls.css' %}?v=20261124-rebuild">
   <link rel="stylesheet" href="{% static 'dashboard/workspace.css' %}?v=20261124-rebuild">
 </head>
@@ -103,6 +103,11 @@
     </section>
 </section>
     <section id="consumption" class="workspace-section"><div class="section-title"><div><span class="eyebrow">03 / CONSUMPTION</span><h2>Know where every token goes</h2></div></div>
+    <section class="panel reply-language-panel" aria-labelledby="reply-language-heading">
+      <div class="panel-heading"><div><h2 id="reply-language-heading">Reply exports by language</h2><p>Unique email replies exported successfully in the selected period</p></div><span class="badge neutral" id="reply-export-period">—</span></div>
+      <div class="reply-language-summary"><strong id="reply-export-total">0</strong><span>unique replies exported</span></div>
+      <div id="reply-export-languages" class="reply-language-list" role="list" aria-live="polite"><div class="empty-state">No successful reply exports in this period.</div></div>
+    </section>
     <section class="panel daily-token-panel" aria-labelledby="daily-token-heading">
       <div class="panel-heading">
         <div><h2 id="daily-token-heading">Application token breakdown</h2><p>Locally recorded greetings and standard content, day by day</p></div>
@@ -152,5 +157,5 @@
   <p id="command-empty" hidden>No matching pages. Try “replies” or “jobs”.</p>
   <footer>Use Tab to select a page · Enter to open · Esc to close</footer>
 </dialog>
-<script src="{% static 'dashboard/operations.js' %}?v=20261125-motion" defer></script>
+<script src="{% static 'dashboard/operations.js' %}?v=20261129-languages" defer></script>
 </body></html>

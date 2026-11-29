@@ -1372,6 +1372,17 @@ class GenerationType(models.Model):
         blank=True,
     )
 
+    languages = models.ManyToManyField(
+        Language,
+        blank=True,
+        related_name="generation_types",
+        help_text=(
+            "Languages used by this generation type when a job does not "
+            "specify its own language selection. An empty selection uses "
+            "all active languages."
+        ),
+    )
+
     is_active = models.BooleanField(
         default=True,
     )

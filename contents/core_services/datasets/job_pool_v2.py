@@ -54,7 +54,7 @@ def _should_use_all(job, config):
     )
 
 
-def _load_dataset_items(job, config, is_required):
+def _load_dataset_items(job, config, is_required, generation_type=None):
     """
     Load the actual allowed items for one dataset.
 
@@ -72,6 +72,15 @@ def _load_dataset_items(job, config, is_required):
 
         if not items:
             items = _legacy_fallback_items(job, config)
+
+        # Each generation type can have its own default language pool.
+        # Explicit job selections and use_all_* still take precedence.
+        if not items and config.relation_name == "languages" and generation_type:
+            configured = generation_type.languages.all()
+            if configured.exists():
+                items = _active_items(configured)
+                if not items:
+                    raise JobPoolError("This generation type has no active configured languages.")
 
         if not items and is_required:
             items = _all_active_items(config)
@@ -136,6 +145,7 @@ def get_job_generation_pool_v2(job):
             job=job,
             config=config,
             is_required=relation.is_required,
+            generation_type=generation_type,
         )
 
         result[key] = {

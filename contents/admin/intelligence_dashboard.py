@@ -8,7 +8,7 @@ from django.db.models.functions import TruncDate
 from django.shortcuts import render
 from django.utils import timezone
 
-from contents.models import AIUsageLog, AppSettings, Content, ContentDelivery, ExternalClient, GenerationJob
+from contents.models import AIUsageLog, AppSettings, Content, ContentDelivery, ContentExport, ExternalClient, GenerationJob
 
 
 # OpenAI Standard text rates, checked 2026-11-01:
@@ -81,6 +81,17 @@ def get_dashboard_metrics(days=7):
         total=Count("pk"), success=Count("pk", filter=Q(status="success")),
         failed=Count("pk", filter=Q(status="failed", updated_at__gte=start_at)),
         pending=Count("pk", filter=Q(status__in=["pending", "processing"])),
+    )
+    reply_exports_by_language = list(
+        ContentExport.objects.filter(
+            content__content_type="email_reply",
+            status="success",
+            exported_at__gte=start_at,
+            exported_at__lt=end_at,
+        )
+        .values("content__language__name", "content__language__code")
+        .annotate(count=Count("content_id", distinct=True))
+        .order_by("-count", "content__language__name")
     )
     recipients = get_recipient_counts()
     usage_rows = list(AIUsageLog.objects.filter(period).annotate(day=TruncDate("created_at"))
@@ -174,12 +185,21 @@ def get_dashboard_metrics(days=7):
         "daily_labels": labels, "daily_counts": [daily.get(day, {}).get("count", 0) for day in labels],
         "daily_greeting_counts": [daily.get(day, {}).get("greetings", 0) for day in labels],
         "usage": usage,
+        "reply_exports_by_language": [
+            {
+                "language": row["content__language__name"] or "Unassigned",
+                "code": row["content__language__code"] or "",
+                "count": row["count"],
+            }
+            for row in reply_exports_by_language
+        ],
+        "reply_exports_total": sum(row["count"] for row in reply_exports_by_language),
     }
 
 
 def cached_dashboard_metrics(days=7):
     days = dashboard_period(days)
-    key = f"operations_dashboard_metrics_v4:{timezone.get_current_timezone_name()}:{days}"
+    key = f"operations_dashboard_metrics_v5:{timezone.get_current_timezone_name()}:{days}"
     return cache.get_or_set(key, lambda: get_dashboard_metrics(days), timeout=DASHBOARD_CACHE_SECONDS)
 
 
